@@ -1,13 +1,46 @@
 # backend/tests/conftest.py
+import bcrypt
+import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
-from app.database import Base, get_db
-from app.main import app
+from app.auth import create_access_token
 from app.config import settings
+from app.database import Base, get_db
+from app.limiter import limiter
+from app.main import app
 
 TEST_DATABASE_URL = settings.database_url.rsplit("/", 1)[0] + "/coffee_tracker_test"
+
+TEST_OWNER_PASSWORD = "test-owner-password"
+# rounds=4 is bcrypt's minimum: fast for tests, and only ever used in tests.
+_TEST_PASSWORD_HASH = bcrypt.hashpw(
+    TEST_OWNER_PASSWORD.encode(), bcrypt.gensalt(rounds=4)
+).decode()
+
+
+@pytest.fixture(autouse=True)
+def auth_settings(monkeypatch):
+    """Deterministic auth config for every test, independent of any .env."""
+    monkeypatch.setattr(
+        settings, "jwt_secret", "test-secret-used-only-by-the-test-suite-0123456789"
+    )
+    monkeypatch.setattr(settings, "owner_password_hash", _TEST_PASSWORD_HASH)
+    monkeypatch.setattr(settings, "access_token_expire_days", 30)
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    """The limiter keeps in-memory counters for the whole test run. Reset them
+    so one test's requests never count against another test's limit."""
+    limiter.reset()
+    yield
+
+
+@pytest.fixture
+def owner_password():
+    return TEST_OWNER_PASSWORD
 
 
 @pytest_asyncio.fixture(scope="function")
@@ -47,8 +80,19 @@ async def override_dependency(test_engine):
 
 
 @pytest_asyncio.fixture
-async def client():
+async def client(auth_settings):
+    """Authenticated as the owner. The default for tests that write data."""
+    transport = ASGITransport(app=app)
+    headers = {"Authorization": f"Bearer {create_access_token()}"}
+    async with AsyncClient(
+        transport=transport, base_url="http://test", headers=headers
+    ) as ac:
+        yield ac
+
+
+@pytest_asyncio.fixture
+async def anon_client(auth_settings):
+    """No token: behaves like a stranger visiting the public site."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
-

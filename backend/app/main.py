@@ -1,11 +1,12 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from app.auth import owner_or_read_only
 from app.database import engine
 from app.limiter import limiter
-from app.routers import beans, brews, brew_parameters, analytics, chat, bags
+from app.routers import beans, brews, brew_parameters, analytics, chat, bags, auth
 
 
 @asynccontextmanager
@@ -38,12 +39,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(beans.router)
-app.include_router(brews.router)
-app.include_router(brew_parameters.router)
-app.include_router(analytics.router)
-app.include_router(chat.router)
-app.include_router(bags.router)
+protected = [Depends(owner_or_read_only)]
+
+app.include_router(beans.router, dependencies=protected)
+app.include_router(brews.router, dependencies=protected)
+app.include_router(brew_parameters.router, dependencies=protected)
+app.include_router(analytics.router, dependencies=protected)
+app.include_router(chat.router, dependencies=protected)
+app.include_router(bags.router, dependencies=protected)
+
+app.include_router(auth.router)
 
 
 @app.get("/health")
