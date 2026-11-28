@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     database_url: str
     resend_api_key: str = ""
     ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "qwen2.5-coder:7b"
+    ollama_model: str = "kestrel-4b:latest"
     jwt_secret: str = ""
     owner_password_hash: str = ""
     access_token_expire_days: int = 30
