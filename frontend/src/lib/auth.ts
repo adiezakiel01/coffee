@@ -25,7 +25,7 @@ export function setToken(token: string, remember: boolean): void {
 }
 
 export function clearToken(): void {
-  if (inBrowser()) return;
+  if (!inBrowser()) return;
   try {
     sessionStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_KEY);
