@@ -10,7 +10,7 @@ class BeanBase(BaseModel):
     region: str | None = Field(None, max_length=255)
     farm: str | None = Field(None, max_length=255)
     variety: str | None = Field(None, max_length=255)
-    altitude: str | None = Field(None, max_length=255)
+    altitude: int | None = Field(None, ge=0)
     process: str | None = Field(None, max_length=255)
     tasting_notes: str | None = None
 
@@ -27,7 +27,7 @@ class BeanUpdate(BeanBase):
     region: str | None = Field(None, max_length=255)
     farm: str | None = Field(None, max_length=255)
     variety: str | None = Field(None, max_length=255)
-    altitude: str | None = Field(None, max_length=255)
+    altitude: int | None = Field(None, ge=0)
     process: str | None = Field(None, max_length=255)
     tasting_notes: str | None = None
 

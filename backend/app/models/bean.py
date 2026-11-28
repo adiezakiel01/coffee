@@ -19,7 +19,7 @@ class Bean(Base):
     region: Mapped[str | None] = mapped_column(String(255))
     farm: Mapped[str | None] = mapped_column(String(255))
     variety: Mapped[str | None] = mapped_column(String(255))
-    altitude: Mapped[str | None] = mapped_column(Integer)
+    altitude: Mapped[int | None] = mapped_column(Integer)
     process: Mapped[str | None] = mapped_column(String(100))
     tasting_notes: Mapped[str | None] = mapped_column(Text)
     roast_date: Mapped[date | None] = mapped_column(Date)
