@@ -15,6 +15,7 @@ WRITE_ROUTES = [
     ("PATCH", "/brews/1"),
     ("DELETE", "/brews/1"),
     ("POST", "/brews/1/parameters"),
+    ("DELETE", "/brews/1/parameters/1"),
     ("POST", "/bags"),
     ("PATCH", "/bags/1"),
     ("DELETE", "/bags/1"),

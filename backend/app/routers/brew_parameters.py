@@ -51,7 +51,7 @@ async def list_brew_parameters(
     return parameters
 
 
-@router.get("/{parameter_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{parameter_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_brew_parameter(
     brew_id: int,
     parameter_id: int,
