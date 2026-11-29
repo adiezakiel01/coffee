@@ -1,5 +1,5 @@
 async def test_rating_trend_empty(client):
-    response = await client.get("/analytics/rating-trend")
+    response = await client.get("/insights/rating-trend")
     assert response.status_code == 200
     assert response.json() == []
 
@@ -9,7 +9,7 @@ async def test_rating_trend_includes_bean_name(client):
     bean_id = bean_response.json()["id"]
     await client.post("/brews", json={"bean_id": bean_id, "rating": 7})
 
-    response = await client.get("/analytics/rating-trend")
+    response = await client.get("/insights/rating-trend")
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 1
@@ -21,7 +21,7 @@ async def test_correlation_not_enough_brews(client):
     bean_id = bean_response.json()["id"]
     await client.post("/brews", json={"bean_id": bean_id, "rating": 7})
 
-    response = await client.get(f"/analytics/correlation/{bean_id}")
+    response = await client.get(f"/insights/correlation/{bean_id}")
     assert response.status_code == 200
     data = response.json()
     assert data["brew_count"] == 1
@@ -30,7 +30,7 @@ async def test_correlation_not_enough_brews(client):
 
 
 async def test_correlation_bean_not_found(client):
-    response = await client.get("/analytics/correlation/9999")
+    response = await client.get("/insights/correlation/9999")
     assert response.status_code == 404
 
 
@@ -38,7 +38,7 @@ async def test_suggest_no_brews(client):
     bean_response = await client.post("/beans", json={"name": "Untested Bean"})
     bean_id = bean_response.json()["id"]
 
-    response = await client.get(f"/analytics/suggest/{bean_id}")
+    response = await client.get(f"/insights/suggest/{bean_id}")
     assert response.status_code == 200
     data = response.json()
     assert data["suggestion"] is None
@@ -54,7 +54,7 @@ async def test_suggest_with_one_brew(client):
     )
     brew_id = brew_response.json()["id"]
 
-    response = await client.get(f"/analytics/suggest/{bean_id}")
+    response = await client.get(f"/insights/suggest/{bean_id}")
     assert response.status_code == 200
     data = response.json()
     assert data["based_on_brew_id"] == brew_id
@@ -62,5 +62,5 @@ async def test_suggest_with_one_brew(client):
 
 
 async def test_suggest_bean_not_found(client):
-    response = await client.get("/analytics/suggest/9999")
+    response = await client.get("/insights/suggest/9999")
     assert response.status_code == 404

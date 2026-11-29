@@ -23,10 +23,11 @@ WRITE_ROUTES = [
 ]
 
 PUBLIC_READ_ROUTES = [
+    "/status",
     "/health",
     "/beans",
     "/brews",
-    "/analytics/rating-trend",
+    "/insights/rating-trend",
     "/chat/digest",
 ]
 

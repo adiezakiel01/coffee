@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { checkStatus, MAX_ATTEMPTS, nextDelay } from "@/lib/health";
 
 const STAGES = [
   { at: 0, label: "Grinding the beans" },
@@ -19,42 +18,60 @@ export default function WakingScreen({
   children: React.ReactNode;
 }) {
   const [isAwake, setIsAwake] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef(Date.now());
 
   useEffect(() => {
     let cancelled = false;
-    let pollTimeout: ReturnType<typeof setTimeout>;
+    let attempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let tickTimer: ReturnType<typeof setInterval> | undefined;
+    const controller = new AbortController();
 
-    async function poll() {
-      try {
-        const res = await fetch(`${API_URL}/health`, { cache: "no-store" });
-        if (!cancelled && res.ok) {
-          setIsAwake(true);
-          return;
-        }
-      } catch {
-        // backend still asleep or unreachable, keep polling
-      }
-      if (!cancelled) {
-        pollTimeout = setTimeout(poll, 2500);
+    function stopTick() {
+      if (tickTimer !== undefined) {
+        clearInterval(tickTimer);
+        tickTimer = undefined;
       }
     }
 
-    poll();
+    async function poll() {
+      if (cancelled) return;
 
-    const tick = setInterval(() => {
+      const ok = await checkStatus(controller.signal);
+      if (cancelled) return;
+
+      if (ok) {
+        setIsAwake(true);
+        stopTick();
+        return;
+      }
+
+      if (attempt >= MAX_ATTEMPTS - 1) {
+        setGaveUp(true);
+        stopTick();
+        return;
+      }
+
+      retryTimer = setTimeout(poll, nextDelay(attempt));
+      attempt += 1;
+    }
+
+    poll();
+    tickTimer = setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
     }, 1000);
 
     return () => {
       cancelled = true;
-      clearTimeout(pollTimeout);
-      clearInterval(tick);
+      if (retryTimer !== undefined) clearTimeout(retryTimer);
+      stopTick();
+      controller.abort();
     };
   }, []);
 
-  if (isAwake) return <>{children}</>;
+  if (isAwake || gaveUp) return <>{children}</>;
 
   const stage = [...STAGES].reverse().find((s) => elapsed >= s.at) ?? STAGES[0];
   const isSlow = elapsed >= SLOW_THRESHOLD_SECONDS;
