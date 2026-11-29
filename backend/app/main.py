@@ -51,6 +51,15 @@ app.include_router(bags.router, dependencies=protected)
 app.include_router(auth.router)
 
 
-@app.get("/health")
+# /health is a server-side alias for /status. Do not call /health from the browser.
+# The browser must use /status to avoid uBlock Origin + EasyPrivacy blocking
+# of ||onrender.com/health, which would block all /health* requests and
+# prevent the frontend from waking up. See fix/easyprivacy-health-and-analytics.
+@app.get("/health", include_in_schema=False)
 async def health_check():
+    return {"status": "ok", "service": "coffee brew tracker"}
+
+
+@app.get("/status")
+async def status():
     return {"status": "ok", "service": "coffee brew tracker"}

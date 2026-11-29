@@ -19,7 +19,7 @@ from app.services.analytics import (
     MIN_BREWS_FOR_CORRELATION,
 )
 
-router = APIRouter(prefix="/analytics", tags=["Analytics"])
+router = APIRouter(prefix="/insights", tags=["Insights"])
 
 
 @router.get("/rating-trend", response_model=list[RatingTrendPoint])

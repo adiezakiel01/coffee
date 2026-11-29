@@ -21,7 +21,7 @@ export default function AccessGate({
 
   useEffect(() => {
     if (mode !== "gate") return;
-    fetch(`${API_URL}/health`, { cache: "no-store" }).catch(() => undefined);
+    fetch("/status", { cache: "no-store" }).catch(() => undefined);
   }, [mode]);
 
   if (mode === "unknown") return <div className="min-h-screen bg-base" />;

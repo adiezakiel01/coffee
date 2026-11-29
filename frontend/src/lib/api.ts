@@ -126,12 +126,12 @@ export const brewParametersApi = {
     }),
 };
 
-export const analyticsApi = {
-  ratingTrend: () => apiFetch<RatingTrendPoint[]>("/analytics/rating-trend"),
+export const insightsApi = {
+  ratingTrend: () => apiFetch<RatingTrendPoint[]>("/insights/rating-trend"),
   correlation: (beanId: number) =>
-    apiFetch<CorrelationResult>(`/analytics/correlation/${beanId}`),
+    apiFetch<CorrelationResult>(`/insights/correlation/${beanId}`),
   suggest: (beanId: number) =>
-    apiFetch<SuggestionResult>(`/analytics/suggest/${beanId}`),
+    apiFetch<SuggestionResult>(`/insights/suggest/${beanId}`),
 };
 
 export const chatApi = {

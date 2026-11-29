@@ -50,7 +50,7 @@ const navItems: NavItem[] = [
     ),
   },
   {
-    href: "/analytics",
+    href: "/insights",
     label: "Analytics",
     renderIcon: (className) => (
       <BarChart2 size={ICON_SIZE} className={className} />

@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import type { ValueType } from "recharts/types/component/DefaultTooltipContent";
 import type { BarShapeProps } from "recharts/types/cartesian/Bar";
-import { beansApi, brewsApi, analyticsApi } from "@/lib/api";
+import { beansApi, brewsApi, insightsApi } from "@/lib/api";
 import { Bean, Brew, SuggestionResult } from "@/types";
 
 type ChartView = "ratio" | "temp";
@@ -128,7 +128,7 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     if (!selectedBeanId) return;
-    analyticsApi
+    insightsApi
       .suggest(selectedBeanId)
       .then(setSuggestion)
       .catch(() => setSuggestion(null));

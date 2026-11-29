@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { checkStatus } from "@/lib/health";
 
 const STAGES = [
   { at: 0, label: "Grinding the beans" },
@@ -21,36 +20,47 @@ export default function WakingScreen({
   const [isAwake, setIsAwake] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef(Date.now());
+  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const attemptRef = useRef(0);
+  const maxAttempts = 5;
 
   useEffect(() => {
-    let cancelled = false;
-    let pollTimeout: ReturnType<typeof setTimeout>;
+    let tickActive = true;
 
-    async function poll() {
-      try {
-        const res = await fetch(`${API_URL}/health`, { cache: "no-store" });
-        if (!cancelled && res.ok) {
-          setIsAwake(true);
-          return;
-        }
-      } catch {
-        // backend still asleep or unreachable, keep polling
+    async function attemptWake() {
+      if (!tickActive) return;
+
+      const awake = await checkStatus(abortRef.current?.signal);
+
+      if (awake) {
+        setIsAwake(true);
+        if (tickActive) clearInterval(tickRef.current);
+        return;
       }
-      if (!cancelled) {
-        pollTimeout = setTimeout(poll, 2500);
+
+      attemptRef.current++;
+
+      if (attemptRef.current < maxAttempts) {
+        setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
+        await attemptWake();
+      } else {
+        // Cap reached — stop ticking and fail gracefully.
+        if (tickActive) clearInterval(tickRef.current);
       }
     }
 
-    poll();
+    attemptWake();
 
-    const tick = setInterval(() => {
+    tickRef.current = setInterval(() => {
+      if (!tickActive) return;
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
     }, 1000);
 
     return () => {
-      cancelled = true;
-      clearTimeout(pollTimeout);
-      clearInterval(tick);
+      tickActive = false;
+      if (abortRef.current) abortRef.current.abort();
+      if (tickRef.current) clearInterval(tickRef.current);
     };
   }, []);
 

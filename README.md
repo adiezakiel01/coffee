@@ -66,7 +66,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-API on `http://localhost:8000`; interactive docs at `/docs`; health at `/health`.
+API on `http://localhost:8000`; interactive docs at `/docs`; status at `/status` (use `/health` only from server-side scripts, not the browser).
 
 ### Frontend
 
@@ -128,12 +128,12 @@ Read endpoints on the data routers are public; `/auth/me` requires an owner toke
 - `/bags` — `POST /bags`, `PATCH/DELETE /bags/{id}`, `GET /beans/{id}/bags`
 - `/brews` — CRUD
 - `/brews/{brew_id}/parameters` — list/create/delete brew parameters
-- `/analytics` — `GET /analytics/rating-trend`, `/correlation/{bean_id}`, `/suggest/{bean_id}`
+- `/insights` — `GET /insights/rating-trend`, `/correlation/{bean_id}`, `/suggest/{bean_id}`
 - `/chat` — `POST /chat` (owner), `GET /chat/digest` (public)
-- `/health` — liveness
+- `/status` — liveness (use from browser; `/health` is a server-side alias only)
 
 ## Notes
 
 - Analytics correlation requires at least 5 brews with the given parameter.
 - The assistant requires Ollama running locally.
-- The frontend shows a cold-start screen while polling `/health`.
+- The frontend shows a cold-start screen while polling `/status`.
