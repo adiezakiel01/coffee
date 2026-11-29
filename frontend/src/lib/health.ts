@@ -1,55 +1,34 @@
-import { API_URL } from "./api";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const TIMEOUT_MS = 8000;
 
-const MAX_ATTEMPTS = 5;
-const BASE_DELAY_MS = 100;
-const MAX_DELAY_MS = 2000;
-const JITTER_MS = 100;
-const TIMEOUT_MS = 5000;
+export const MAX_ATTEMPTS = 5;
+export const BASE_DELAY_MS = 2000;
+export const MAX_DELAY_MS = 30000;
 
-function jitteredDelay(baseMs: number): number {
-  const jitter = Math.random() * JITTER_MS * 2 - JITTER_MS;
-  return Math.min(baseMs + jitter, MAX_DELAY_MS);
+export function nextDelay(attempt: number): number {
+  const base = Math.min(BASE_DELAY_MS * 2 ** attempt, MAX_DELAY_MS);
+  const jitter = base * 0.2 * (Math.random() * 2 - 1);
+  return Math.round(base + jitter);
 }
 
-export async function checkStatus(abortSignal?: AbortSignal): Promise<boolean> {
-  let lastError: Error | null = null;
-  let delay = BASE_DELAY_MS;
+export async function checkStatus(signal?: AbortSignal): Promise<boolean> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
 
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    if (abortSignal?.aborted) {
-      return false;
-    }
+  if (signal?.aborted) controller.abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timeout = setTimeout(abort, TIMEOUT_MS);
 
-    try {
-      const response = await fetch(`${API_URL}/status`, {
-        signal: abortSignal,
-        timeout: TIMEOUT_MS,
-      });
-
-      if (response.ok) {
-        return true;
-      }
-
-      lastError = new Error(`Status check failed: ${response.status}`);
-    } catch (error) {
-      if (abortSignal?.aborted) {
-        return false;
-      }
-
-      if (error instanceof Error && error.name === "TimeoutError") {
-        lastError = error;
-      } else {
-        lastError = error instanceof Error ? error : new Error(String(error));
-      }
-    }
-
-    if (attempt < MAX_ATTEMPTS - 1) {
-      await new Promise((resolve) =>
-        setTimeout(() => resolve(void 0), jitteredDelay(delay))
-      );
-      delay = Math.min(delay * 2, MAX_DELAY_MS);
-    }
+  try {
+    const res = await fetch(`${API_URL}/status`, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
   }
-
-  return false;
 }

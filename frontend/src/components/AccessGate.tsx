@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { Coffee, Eye, Pencil, ChevronRight } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/components/AuthProvider";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { checkStatus } from "@/lib/health";
 
 export default function AccessGate({
   children,
@@ -21,7 +20,9 @@ export default function AccessGate({
 
   useEffect(() => {
     if (mode !== "gate") return;
-    fetch("/status", { cache: "no-store" }).catch(() => undefined);
+    const controller = new AbortController();
+    void checkStatus(controller.signal);
+    return () => controller.abort();
   }, [mode]);
 
   if (mode === "unknown") return <div className="min-h-screen bg-base" />;

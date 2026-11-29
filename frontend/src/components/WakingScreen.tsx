@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { checkStatus } from "@/lib/health";
+import { checkStatus, MAX_ATTEMPTS, nextDelay } from "@/lib/health";
 
 const STAGES = [
   { at: 0, label: "Grinding the beans" },
@@ -18,53 +18,60 @@ export default function WakingScreen({
   children: React.ReactNode;
 }) {
   const [isAwake, setIsAwake] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef(Date.now());
-  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const attemptRef = useRef(0);
-  const maxAttempts = 5;
 
   useEffect(() => {
-    let tickActive = true;
+    let cancelled = false;
+    let attempt = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let tickTimer: ReturnType<typeof setInterval> | undefined;
+    const controller = new AbortController();
 
-    async function attemptWake() {
-      if (!tickActive) return;
-
-      const awake = await checkStatus(abortRef.current?.signal);
-
-      if (awake) {
-        setIsAwake(true);
-        if (tickActive) clearInterval(tickRef.current);
-        return;
-      }
-
-      attemptRef.current++;
-
-      if (attemptRef.current < maxAttempts) {
-        setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
-        await attemptWake();
-      } else {
-        // Cap reached — stop ticking and fail gracefully.
-        if (tickActive) clearInterval(tickRef.current);
+    function stopTick() {
+      if (tickTimer !== undefined) {
+        clearInterval(tickTimer);
+        tickTimer = undefined;
       }
     }
 
-    attemptWake();
+    async function poll() {
+      if (cancelled) return;
 
-    tickRef.current = setInterval(() => {
-      if (!tickActive) return;
+      const ok = await checkStatus(controller.signal);
+      if (cancelled) return;
+
+      if (ok) {
+        setIsAwake(true);
+        stopTick();
+        return;
+      }
+
+      if (attempt >= MAX_ATTEMPTS - 1) {
+        setGaveUp(true);
+        stopTick();
+        return;
+      }
+
+      retryTimer = setTimeout(poll, nextDelay(attempt));
+      attempt += 1;
+    }
+
+    poll();
+    tickTimer = setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
     }, 1000);
 
     return () => {
-      tickActive = false;
-      if (abortRef.current) abortRef.current.abort();
-      if (tickRef.current) clearInterval(tickRef.current);
+      cancelled = true;
+      if (retryTimer !== undefined) clearTimeout(retryTimer);
+      stopTick();
+      controller.abort();
     };
   }, []);
 
-  if (isAwake) return <>{children}</>;
+  if (isAwake || gaveUp) return <>{children}</>;
 
   const stage = [...STAGES].reverse().find((s) => elapsed >= s.at) ?? STAGES[0];
   const isSlow = elapsed >= SLOW_THRESHOLD_SECONDS;

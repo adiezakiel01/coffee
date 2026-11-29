@@ -9,7 +9,7 @@ async def test_rating_trend_includes_bean_name(client):
     bean_id = bean_response.json()["id"]
     await client.post("/brews", json={"bean_id": bean_id, "rating": 7})
 
-    response = await client.get("/analytics/rating-trend")
+    response = await client.get("/insights/rating-trend")
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 1
