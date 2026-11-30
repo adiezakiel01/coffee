@@ -7,7 +7,8 @@ import WheelPicker from "@/components/SliderInput";
 import NewBeanModal from "@/components/NewBeanModal";
 import NewBagModal from "@/components/NewBagModal";
 import FlavorPicker from "@/components/FlavorPicker";
-import { Snowflake } from "lucide-react";
+import { Lock, Snowflake } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 
 const GRIND_SIZES = [
   "Extra-fine",
@@ -79,6 +80,8 @@ export default function BrewsPage() {
   const [formBags, setFormBags] = useState<BagWithStats[]>([]);
   const [loadingFormBags, setLoadingFormBags] = useState(false);
   const [editBags, setEditBags] = useState<BagWithStats[]>([]);
+
+  const { canEdit, returnToGate } = useAuth();
 
   /*const [brewType, setBrewType] = useState<"hot" | "iced">("hot");
   const [filterType, setFilterType] = useState<"cone" | "flat">("cone");
@@ -315,9 +318,10 @@ export default function BrewsPage() {
         </p>
       )}
 
-      {/* Brew logger form */}
-      <form onSubmit={handleCreate} className="bg-card rounded-xl p-5 mb-8">
-        {/* Bean + grind */}
+      {canEdit && (
+        <form onSubmit={handleCreate} className="bg-card rounded-xl p-5 mb-8">
+
+      {/* Bean + grind */}
         <div className="mb-4">
           <label className="text-xs text-card-ink-muted text-accent-roast font-semibold block mb-1.5">
             Beans
@@ -559,7 +563,20 @@ export default function BrewsPage() {
         </button>
       </form>
 
-      {/* History header */}
+    )}
+
+    {!canEdit && (
+      <button
+        type="button"
+        onClick={returnToGate}
+        className="w-full min-h-11 bg-card rounded-xl p-5 mb-8 flex items-center justify-center gap-3 text-card-title font-display font-semibold hover:shadow-md transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-2"
+      >
+        <Lock size={20} aria-hidden="true" className="text-accent-roast shrink-0" />
+        <span>Log in to log a brew</span>
+      </button>
+    )}
+
+    {/* History header */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-medium text-ink/70">
           History
