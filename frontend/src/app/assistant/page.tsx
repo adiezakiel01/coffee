@@ -208,7 +208,7 @@ export default function AssistantPage() {
                 <button
                   key={question}
                   onClick={() => sendMessage(question)}
-                  className="text-left text-sm bg-card text-accent text-card-ink px-4 py-2.5 rounded-xl hover:shadow-md transition-shadow"
+                  className="text-left text-sm bg-card text-accent-strong px-4 py-2.5 rounded-xl hover:shadow-md transition-shadow"
                 >
                   {question}
                 </button>
@@ -235,9 +235,9 @@ export default function AssistantPage() {
                     {msg.content}
                   </p>
                   <p
-                    className={`text-xs text-accent mt-1 ${
+                    className={`text-xs mt-1 ${
                       msg.role === "user"
-                        ? "text-ink/60"
+                        ? "text-ink"
                         : "text-card-ink-muted"
                     }`}
                   >
@@ -293,7 +293,7 @@ export default function AssistantPage() {
           placeholder="Ask about your brews..."
           rows={1}
           disabled={loading}
-          className="flex-1 rounded-xl px-4 py-2.5 text-sm bg-card text-accent-roast text-card-ink border border-card-ink-muted/20 resize-none disabled:opacity-50 focus:outline-none focus:border-accent/40"
+          className="flex-1 rounded-xl px-4 py-2.5 text-sm bg-card text-card-ink border border-card-ink-muted/20 resize-none disabled:opacity-50 focus:outline-none focus:border-accent/40 placeholder:text-card-ink-muted"
           style={{ minHeight: 44, maxHeight: 120 }}
         />
         <button

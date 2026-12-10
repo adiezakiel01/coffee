@@ -31,7 +31,7 @@ export const FLAVOR_CATEGORIES: Record<string, FlavorCategory> = {
   },
   sweet: {
     label: "Sweet",
-    color: "#b5772e",
+    color: "#8a5324",
     subcategories: {
       "Brown sugar": ["Caramel", "Molasses", "Honey", "Maple syrup"],
       Vanilla: ["Vanilla"],
@@ -54,7 +54,7 @@ export const FLAVOR_CATEGORIES: Record<string, FlavorCategory> = {
   },
   sour: {
     label: "Sour/Fermented",
-    color: "#b8960c",
+    color: "#7a6400",
     subcategories: {
       Sour: ["Citric", "Malic", "Winey", "Fermented"],
     },
@@ -119,14 +119,14 @@ export default function FlavorPicker({ value, onChange }: FlavorPickerProps) {
       {/* Selected tags */}
       <div className="flex flex-wrap gap-1.5 mb-2 min-h-[26px]">
         {selected.length === 0 ? (
-          <span className="text-xs text-card-ink-muted/60 text-accent-strong italic">
+          <span className="text-xs text-accent-strong italic">
             No flavor tags selected yet
           </span>
         ) : (
           selected.map((tag) => (
             <span
               key={tag}
-              className="text-xs px-2.5 py-1 rounded-full bg-accent-strong text-card-ink font-medium inline-flex items-center gap-1.5"
+              className="text-xs px-2.5 py-1 rounded-full bg-accent-strong text-ink font-medium inline-flex items-center gap-1.5"
             >
               {tag}
               <button
@@ -206,7 +206,7 @@ export default function FlavorPicker({ value, onChange }: FlavorPickerProps) {
                 onClick={() => toggleTag(tag)}
                 className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
                   selected.includes(tag)
-                    ? "bg-accent-strong text-card-ink border-accent-strong"
+                    ? "bg-accent-strong text-ink border-accent-strong"
                     : "bg-white text-card-ink border-card-ink-muted/20"
                 }`}
               >
