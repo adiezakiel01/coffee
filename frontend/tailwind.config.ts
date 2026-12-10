@@ -10,18 +10,22 @@ const config: Config = {
           title: "#3d2a1f",
           muted: "#6b5d50",
           faint: "#a89888",
-          "card-ink": "#3d2a1f",
-          "card-ink-muted": "#6b5d50",
         },
         accent: {
           DEFAULT: "#c89666",
-          strong: "#d4a574",
+          strong: "#8a5324",
           roast: "#8b5a2b",
+        },
+        sidebar: {
+          start: "#332a24",
+          end: "#3a2f28",
         },
         ink: {
           DEFAULT: "#f5efe6",
           muted: "#a89888",
         },
+        "card-ink": "#3d2a1f",
+        "card-ink-muted": "#6b5d50",
       },
       fontFamily: {
         sans: ["var(--font-sora)", "sans-serif"],

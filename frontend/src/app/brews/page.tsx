@@ -580,7 +580,7 @@ export default function BrewsPage() {
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-medium text-ink/70">
           History
-          <span className="ml-2 text-ink/40 font-normal">
+          <span className="ml-2 text-ink/55 font-normal">
             {displayedBrews.length} brew{displayedBrews.length !== 1 ? "s" : ""}
           </span>
         </h2>
@@ -592,7 +592,7 @@ export default function BrewsPage() {
         <select
           value={beanFilter}
           onChange={(e) => setBeanFilter(e.target.value)}
-          className="rounded-lg px-2.5 py-1.5 text-xs bg-white text-accent text-card-ink border border-card-ink-muted/20 flex-1 min-w-[120px]"
+          className="rounded-lg px-2.5 py-1.5 text-xs bg-white text-card-ink border border-card-ink-muted/20 flex-1 min-w-[120px]"
         >
           <option value="all">All beans</option>
           {beans.map((bean) => (
@@ -623,7 +623,7 @@ export default function BrewsPage() {
         <select
           value={sortOption}
           onChange={(e) => setSortOption(e.target.value as SortOption)}
-          className="rounded-lg px-2.5 py-1.5 text-xs bg-white text-accent text-card-ink border border-card-ink-muted/20 flex-1 min-w-[120px]"
+          className="rounded-lg px-2.5 py-1.5 text-xs bg-white text-card-ink border border-card-ink-muted/20 flex-1 min-w-[120px]"
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
@@ -635,7 +635,7 @@ export default function BrewsPage() {
       {/* Brew cards */}
       <div className="flex flex-col gap-3">
         {displayedBrews.length === 0 && (
-          <p className="text-center text-card-ink-muted text-sm py-8">
+          <p className="text-center text-ink/70 text-sm py-8">
             {brews.length === 0
               ? "No brews logged yet — use the form above to log your first one."
               : "No brews match the current filters."}
@@ -890,7 +890,7 @@ export default function BrewsPage() {
 
               {/* Footer: date + actions */}
               <div className="flex items-center justify-between pt-2 border-t border-card-ink-muted/10">
-                <span className="text-xs text-accent text-card-ink-muted font-display">
+                <span className="text-xs text-card-ink-muted font-display">
                   {formatDate(brew.brewed_at)}
                 </span>
                 <div className="flex gap-3">
@@ -898,7 +898,7 @@ export default function BrewsPage() {
                     <>
                       <button
                         onClick={() => saveEdit(brew.id)}
-                        className="text-xs text-green-700 font-medium"
+                        className="text-xs text-green-800 font-medium"
                       >
                         Save
                       </button>

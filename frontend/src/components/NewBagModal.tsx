@@ -106,7 +106,7 @@ export default function NewBagModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-red-600 text-card-ink rounded-lg py-2 text-sm"
+              className="flex-1 bg-red-600 text-white rounded-lg py-2 text-sm"
             >
               Cancel
             </button>

@@ -282,7 +282,7 @@ export default function BeanDetailModal({
                         </button>
                         <button
                           onClick={() => setEditingBagId(null)}
-                          className="flex-1 bg-red-600 text-card-ink rounded-md py-1 text-xs flex items-center justify-center gap-1"
+                          className="flex-1 bg-red-600 text-white rounded-md py-1 text-xs flex items-center justify-center gap-1"
                         >
                           <X size={12} /> Cancel
                         </button>

@@ -62,7 +62,7 @@ function buildChartData(
 function barColor(avg: number): string {
   if (avg >= 9) return "#6b3a1f";
   if (avg >= 7) return "#8b5a2b";
-  return "#c89666";
+  return "#8a5324";
 }
 
 function brewRatio(brew: Brew): string {
@@ -229,7 +229,7 @@ export default function AnalyticsPage() {
             <p className="text-sm text-card-ink-muted text-accent-roast uppercase font-sans font-bold tracking-wide">
               Compare your beans
             </p>
-            <p className="text-xs text-card-ink-muted/70 text-accent-strong mt-0.5 mb-3">
+            <p className="text-xs text-accent-strong mt-0.5 mb-3">
               Ranked by average rating &middot; click a bean to see its detail
               below
             </p>
@@ -367,7 +367,7 @@ export default function AnalyticsPage() {
                       ? "Coffee:Water ratio vs Rating"
                       : "Water temp vs Rating"}
                   </p>
-                  <p className="text-xs text-card-ink-muted/70 text-accent-strong mt-0.5">
+                  <p className="text-xs text-accent-strong mt-0.5">
                     {selectedBean?.name} &middot;{" "}
                     {chartView === "ratio"
                       ? "avg rating per ratio bucket, iced brews use total liquid"

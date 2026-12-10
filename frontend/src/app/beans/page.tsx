@@ -126,7 +126,7 @@ export default function BeansPage() {
         <div className="flex flex-col gap-8">
           {Object.entries(grouped).map(([continent, continentBeans]) => (
             <div key={continent}>
-              <p className="text-xs text-accent-strong uppercase tracking-widest mb-3">
+              <p className="text-xs text-accent uppercase tracking-widest mb-3">
                 {continent}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
@@ -146,7 +146,7 @@ export default function BeansPage() {
                           e.stopPropagation();
                           setDeletingBean(bean);
                         }}
-                        className="absolute top-2.5 right-2.5 z-10 text-accent text-card-ink-muted hover:text-red-700 hover:bg-red-50 rounded px-1.5 py-0.5 text-sm transition-colors"
+                        className="absolute top-2.5 right-2.5 z-10 text-card-ink-muted hover:text-red-700 hover:bg-red-50 rounded px-1.5 py-0.5 text-sm transition-colors"
                         title="Delete bean"
                       >
                         ✕
@@ -245,7 +245,7 @@ export default function BeansPage() {
               </button>
               <button
                 onClick={() => setDeletingBean(null)}
-                className="flex-1 bg-accent-strong text-card-ink rounded-lg py-2 text-sm"
+                className="flex-1 bg-accent-strong text-ink rounded-lg py-2 text-sm"
               >
                 Cancel
               </button>

@@ -198,10 +198,9 @@ export default function Sidebar() {
     return (
       <>
         <nav
-          className="flex-shrink-0 flex flex-col py-6 transition-all duration-200"
+          className="flex-shrink-0 flex flex-col py-6 transition-all duration-200 bg-gradient-to-b from-sidebar-start to-sidebar-end"
           style={{
             width: 56,
-            background: "linear-gradient(180deg, #382e27 0%, #6b4530 100%)",
           }}
         >
           {collapsed && navContent}
@@ -214,10 +213,9 @@ export default function Sidebar() {
               onClick={() => setCollapsed(true)}
             />
             <nav
-              className="fixed left-0 top-0 bottom-0 flex flex-col py-6 z-50 transition-all duration-200"
+              className="fixed left-0 top-0 bottom-0 flex flex-col py-6 z-50 transition-all duration-200 bg-gradient-to-b from-sidebar-start to-sidebar-end"
               style={{
                 width: 208,
-                background: "linear-gradient(180deg, #382e27 0%, #6b4530 100%)",
               }}
             >
               {navContent}
@@ -230,10 +228,9 @@ export default function Sidebar() {
 
   return (
     <nav
-      className="flex-shrink-0 flex flex-col py-6 transition-all duration-200"
+      className="flex-shrink-0 flex flex-col py-6 transition-all duration-200 bg-gradient-to-b from-sidebar-start to-sidebar-end"
       style={{
         width: collapsed ? 56 : 208,
-        background: "linear-gradient(180deg, #382e27 0%, #6b4530 100%)",
       }}
     >
       {navContent}

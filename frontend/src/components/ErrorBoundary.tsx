@@ -22,10 +22,10 @@ export default class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="p-8">
           <p className="text-red-400 text-sm mb-2">Something went wrong.</p>
-          <p className="text-card-ink-muted text-xs">{this.state.error}</p>
+          <p className="text-ink/70 text-xs">{this.state.error}</p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="mt-4 text-xs text-accent-strong underline"
+            className="mt-4 text-xs text-accent underline"
           >
             Try again
           </button>
